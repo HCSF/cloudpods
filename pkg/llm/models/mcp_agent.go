@@ -143,7 +143,8 @@ func (mcp *SMCPAgent) BeforeInsert() {
 	if len(mcp.ApiKey) > 0 {
 		sec, err := seclib.EncryptAESBase64(mcp.Id, mcp.ApiKey)
 		if err != nil {
-			log.Errorf("EncryptAESBase64 fail %s", err)
+			log.Errorf("EncryptAESBase64 fail %s, clearing ApiKey to prevent plaintext storage", err)
+			mcp.ApiKey = ""
 		} else {
 			mcp.ApiKey = sec
 		}
@@ -158,7 +159,8 @@ func (mcp *SMCPAgent) BeforeUpdate() {
 		if err != nil {
 			sec, err := seclib.EncryptAESBase64(mcp.Id, mcp.ApiKey)
 			if err != nil {
-				log.Errorf("EncryptAESBase64 fail %s", err)
+				log.Errorf("EncryptAESBase64 fail %s, clearing ApiKey to prevent plaintext storage", err)
+				mcp.ApiKey = ""
 			} else {
 				mcp.ApiKey = sec
 			}

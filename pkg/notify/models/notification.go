@@ -548,10 +548,9 @@ func (nm *SNotificationManager) createWithRobots(ctx context.Context, userCred m
 	n.SetModelManager(nm, n)
 	task, err := taskman.TaskManager.NewTask(ctx, "NotificationSendTask", n, userCred, nil, "", "")
 	if err != nil {
-		log.Errorf("NotificationSendTask newTask error %v", err)
-	} else {
-		task.ScheduleRun(nil)
+		return errors.Wrap(err, "create NotificationSendTask")
 	}
+	task.ScheduleRun(nil)
 	return nil
 }
 
@@ -579,10 +578,9 @@ func (n *SNotification) Create(ctx context.Context, userCred mcclient.TokenCrede
 	}
 	task, err := taskman.TaskManager.NewTask(ctx, "NotificationSendTask", n, userCred, nil, "", "")
 	if err != nil {
-		log.Errorf("NotificationSendTask newTask error %v", err)
-	} else {
-		task.ScheduleRun(nil)
+		return errors.Wrap(err, "create NotificationSendTask")
 	}
+	task.ScheduleRun(nil)
 	return nil
 }
 

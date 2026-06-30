@@ -896,7 +896,8 @@ func (model *SInstantModel) DoImport(ctx context.Context, userCred mcclient.Toke
 	// wait image to be active
 	imgDetails, err := model.WaitImageStatus(ctx, userCred, []string{imageapi.IMAGE_STATUS_ACTIVE}, 1800)
 	if err != nil {
-		log.Errorf("WaitImageStatus failed: %s", err)
+		err = errors.Wrap(err, "WaitImageStatus")
+		return
 	}
 
 	// sync image status

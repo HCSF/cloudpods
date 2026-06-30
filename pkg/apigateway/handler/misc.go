@@ -187,13 +187,13 @@ func (mh *MiscHandler) DoBatchHostRegister(ctx context.Context, w http.ResponseW
 	}
 
 	file, err := hostfiles[0].Open()
-	defer file.Close()
 	if err != nil {
 		log.Errorf("%s", err.Error())
 		e := httperrors.NewInternalServerError("can't open file")
 		httperrors.JsonClientError(ctx, w, e)
 		return
 	}
+	defer file.Close()
 
 	xlsx, err := excelize.OpenReader(file)
 	if err != nil {
@@ -340,13 +340,13 @@ func (mh *MiscHandler) DoBatchUserRegister(ctx context.Context, w http.ResponseW
 	}
 
 	file, err := userfiles[0].Open()
-	defer file.Close()
 	if err != nil {
 		log.Errorf("%s", err.Error())
 		e := httperrors.NewInternalServerError("can't open file")
 		httperrors.JsonClientError(ctx, w, e)
 		return
 	}
+	defer file.Close()
 
 	xlsx, err := excelize.OpenReader(file)
 	if err != nil {

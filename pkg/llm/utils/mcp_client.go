@@ -95,8 +95,8 @@ func (c *MCPClient) connectSSE(ctx context.Context) error {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
 		return errors.Errorf("SSE connection failed with status %d: %s", resp.StatusCode, string(body))
 	}
 

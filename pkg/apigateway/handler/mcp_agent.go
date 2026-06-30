@@ -25,7 +25,8 @@ func mcpServersConfigHandler(ctx context.Context, w http.ResponseWriter, r *http
 	serviceName := "mcp-server"
 	url, err := auth.GetPublicServiceURL(serviceName, options.Options.Region, "", httputils.GET)
 	if err != nil {
-		log.Warningf("GetPublicServiceURL for %s failed: %v", serviceName, err)
+		httperrors.GeneralServerError(ctx, w, errors.Wrapf(err, "GetPublicServiceURL for %s", serviceName))
+		return
 	}
 	sseURL := fmt.Sprintf("%s/sse", url)
 

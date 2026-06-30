@@ -613,7 +613,8 @@ func (m *SGuestManager) IsGuestExist(sid string) bool {
 func (m *SGuestManager) LoadExistingGuests() {
 	files, err := os.ReadDir(m.ServersPath)
 	if err != nil {
-		log.Errorf("List servers path %s error %s", m.ServersPath, err)
+		log.Errorf("List servers path %s error %s, no existing guests will be loaded", m.ServersPath, err)
+		return
 	}
 	for _, f := range files {
 		if _, ok := m.GetServer(f.Name()); !ok && m.IsGuestDir(f) {
