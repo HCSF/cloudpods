@@ -186,7 +186,10 @@ func (m *QmpMonitor) read(r io.Reader) {
 		if val, ok := objmap["error"]; ok {
 			var res = &Response{}
 			res.ErrorVal = &Error{}
-			json.Unmarshal(*val, res.ErrorVal)
+			if err := json.Unmarshal(*val, res.ErrorVal); err != nil {
+				log.Errorf("QMP %s unmarshal error response: %v", m.server, err)
+				continue
+			}
 			if id, ok := objmap["id"]; ok {
 				res.Id = string(*id)
 			}
@@ -205,19 +208,27 @@ func (m *QmpMonitor) read(r io.Reader) {
 				Timestamp: new(Timestamp),
 			}
 			if data, ok := objmap["data"]; ok {
-				json.Unmarshal(*data, &event.Data)
+				if err := json.Unmarshal(*data, &event.Data); err != nil {
+					log.Errorf("QMP %s unmarshal event data: %v", m.server, err)
+				}
 			}
 			if timestamp, ok := objmap["timestamp"]; ok {
-				json.Unmarshal(*timestamp, event.Timestamp)
+				if err := json.Unmarshal(*timestamp, event.Timestamp); err != nil {
+					log.Errorf("QMP %s unmarshal event timestamp: %v", m.server, err)
+				}
 			}
 			m.watchEvent(event)
 		} else if val, ok := objmap["QMP"]; ok {
 			// On qmp connected
-			json.Unmarshal(*val, &objmap)
-			if val, ok = objmap["version"]; ok {
+			if err := json.Unmarshal(*val, &objmap); err != nil {
+				log.Errorf("QMP %s unmarshal QMP greeting: %v", m.server, err)
+			} else if val, ok = objmap["version"]; ok {
 				var version Version
-				json.Unmarshal(*val, &version)
-				m.QemuVersion = version.String()
+				if err := json.Unmarshal(*val, &version); err != nil {
+					log.Errorf("QMP %s unmarshal version: %v", m.server, err)
+				} else {
+					m.QemuVersion = version.String()
+				}
 			}
 
 			// remove reader timeout

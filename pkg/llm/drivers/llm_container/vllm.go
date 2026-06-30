@@ -208,7 +208,7 @@ func (v *vllm) GetEffectiveSpec(llm *models.SLLM, sku *models.SLLMSku) interface
 	if llmSpec != nil {
 		mergedArgs, err = mergeVLLMCustomizedArgs(out.CustomizedArgs, llmSpec.CustomizedArgs)
 		if err != nil {
-			log.Errorf("merge vllm customized args: %v", err)
+			log.Errorf("merge vllm customized args: %v, falling back to sku args only", err)
 		} else {
 			out.CustomizedArgs = mergedArgs
 		}

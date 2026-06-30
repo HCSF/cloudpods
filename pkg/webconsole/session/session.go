@@ -203,15 +203,17 @@ func (s *SSession) GetConnectParams(params url.Values, dispInfo *SDisplayInfo) (
 }
 
 func (s *SSession) Close() error {
+	var retErr error
 	if err := s.ISessionData.Cleanup(); err != nil {
 		log.Errorf("Clean up command error: %v", err)
+		retErr = errors.Wrap(err, "Cleanup")
 	}
 	if curS, ok := Manager.Load(s.GetId()); ok {
 		if reflect.DeepEqual(curS, s) {
 			Manager.Delete(s.Id)
 		}
 	}
-	return nil
+	return retErr
 }
 
 func (s *SSession) RegisterDuplicateHook(f func()) {
